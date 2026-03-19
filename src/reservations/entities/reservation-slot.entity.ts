@@ -6,8 +6,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Reservation } from './reservation.entity.js';
-import { TimeSlot } from '../../time-slots/entities/time-slot.entity.js';
+import { Reservation } from './reservation.entity';
+import { TimeSlot } from '../../time-slots/entities/time-slot.entity';
 
 @Entity('reservation_slots')
 @Index('idx_unique_active_booking', ['timeSlotId', 'date'], { unique: true })

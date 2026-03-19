@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { BookableUnit } from '../../bookable-units/entities/bookable-unit.entity.js';
+import { BookableUnit } from '../../bookable-units/entities/bookable-unit.entity';
 
 @Entity('establishments')
 export class Establishment {

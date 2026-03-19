@@ -5,8 +5,8 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ReservationStatus } from '../../common/enums/reservation-status.enum.js';
-import { ReservationSlot } from './reservation-slot.entity.js';
+import { ReservationStatus } from '../../common/enums/reservation-status.enum';
+import { ReservationSlot } from './reservation-slot.entity';
 
 @Entity('reservations')
 export class Reservation {

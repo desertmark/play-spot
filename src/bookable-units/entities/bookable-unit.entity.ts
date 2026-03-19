@@ -7,9 +7,9 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Establishment } from '../../establishments/entities/establishment.entity.js';
-import { TimeSlot } from '../../time-slots/entities/time-slot.entity.js';
-import { SportType } from '../../common/enums/sport-type.enum.js';
+import { Establishment } from '../../establishments/entities/establishment.entity';
+import { TimeSlot } from '../../time-slots/entities/time-slot.entity';
+import { SportType } from '../../common/enums/sport-type.enum';
 
 @Entity('bookable_units')
 export class BookableUnit {

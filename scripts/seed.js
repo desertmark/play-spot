@@ -24,6 +24,11 @@ function generateEstablishments(count) {
     description: faker.company.catchPhrase(),
     address: faker.location.streetAddress(),
     city: faker.location.city(),
+    country: faker.location.country(),
+    state: faker.location.state(),
+    zipCode: faker.location.zipCode(),
+    longitude: faker.location.longitude(),
+    latitude: faker.location.latitude(),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   }));
@@ -105,7 +110,7 @@ function main() {
 
   // Establishments
   establishments.forEach(e => {
-    sql += `INSERT INTO establishments (id, owner_id, name, description, address, city, created_at, updated_at) VALUES ('${e.id}', '${e.ownerId}', '${e.name.replace("'", "''")}', '${e.description.replace("'", "''")}', '${e.address.replace("'", "''")}', '${e.city.replace("'", "''")}', '${e.createdAt}', '${e.updatedAt}');\n`;
+    sql += `INSERT INTO establishments (id, owner_id, name, description, address, city, country, state, zip_code, longitude, latitude, created_at, updated_at) VALUES ('${e.id}', '${e.ownerId}', '${e.name.replace("'", "''")}', '${e.description.replace("'", "''")}', '${e.address.replace("'", "''")}', '${e.city.replace("'", "''")}', '${e.country.replace("'", "''")}', '${e.state.replace("'", "''")}', '${e.zipCode.replace("'", "''")}', ${e.longitude}, ${e.latitude}, '${e.createdAt}', '${e.updatedAt}');\n`;
   });
 
   // Bookable Units

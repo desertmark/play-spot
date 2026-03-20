@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class Init1773998002848 implements MigrationInterface {
-    name = 'Init1773998002848'
+export class Init1774004055637 implements MigrationInterface {
+    name = 'Init1774004055637'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`
@@ -12,6 +12,11 @@ export class Init1773998002848 implements MigrationInterface {
                 "description" text,
                 "address" text NOT NULL,
                 "city" text NOT NULL,
+                "country" text NOT NULL,
+                "state" text NOT NULL,
+                "zip_code" text NOT NULL,
+                "longitude" double precision NOT NULL,
+                "latitude" double precision NOT NULL,
                 "created_at" TIMESTAMP NOT NULL DEFAULT now(),
                 "updated_at" TIMESTAMP NOT NULL DEFAULT now(),
                 CONSTRAINT "PK_7fb6da6c365114ccb61b091bbdf" PRIMARY KEY ("id")

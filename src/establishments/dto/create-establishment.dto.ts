@@ -25,4 +25,30 @@ export class CreateEstablishmentDto {
   @IsNotEmpty()
   @MaxLength(100)
   city: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  country: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  state: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  zipCode: string;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  longitude: number;
+
+  @ApiProperty()
+  @IsNotEmpty()
+  latitude: number;
 }

@@ -28,6 +28,21 @@ export class Establishment {
   @Column({ type: 'text' })
   city: string;
 
+  @Column({ type: 'text' })
+  country: string;
+
+  @Column({ type: 'text' })
+  state: string;
+
+  @Column({ type: 'text', name: 'zip_code' })
+  zipCode: string;
+
+  @Column({ type: 'float' })
+  longitude: number;
+
+  @Column({ type: 'float' })
+  latitude: number;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

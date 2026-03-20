@@ -223,7 +223,7 @@ export enum ReservationStatus {
 
 | Entity | Table | Key columns | Relations |
 |---|---|---|---|
-| `Establishment` | `establishments` | `id` (uuid PK), `ownerId` (uuid — Supabase `auth.users.id`), `name`, `description`, `address`, `city`, `createdAt` | `OneToMany → BookableUnit` |
+| `Establishment` | `establishments` | `id` (uuid PK), `ownerId` (uuid — Supabase `auth.users.id`), `name`, `description`, `address`, `city`, `country`, `state`, `zipCode`, `longitude`, `latitude`, `createdAt` | `OneToMany → BookableUnit` |
 | `BookableUnit` | `bookable_units` | `id` (uuid PK), `establishmentId` (FK), `name`, `sportType` (enum), `description`, `isActive` (default true), `createdAt` | `ManyToOne → Establishment`, `OneToMany → TimeSlot` |
 | `TimeSlot` | `time_slots` | `id` (uuid PK), `bookableUnitId` (FK), `dayOfWeek` (smallint 0–6), `startTime` (time), `endTime` (time), `isActive` (default true) | `ManyToOne → BookableUnit`, `OneToMany → ReservationSlot` |
 | `Reservation` | `reservations` | `id` (uuid PK), `userId` (uuid — Supabase), `status` (enum), `notes` (nullable), `createdAt` | `OneToMany → ReservationSlot` |
@@ -277,6 +277,7 @@ Each module follows the same pattern:
 | `POST /establishments` | `JwtAuthGuard` | `create(dto, userId)` | Sets `ownerId` to authenticated user. |
 | `PATCH /establishments/:id` | `JwtAuthGuard` | `update(id, dto, userId)` | Verifies `ownerId === userId` or throws `ForbiddenException`. |
 | `DELETE /establishments/:id` | `JwtAuthGuard` | `remove(id, userId)` | Ownership check. Cascades or blocks if units exist. |
+|  |  |  | Los campos de localización (`country`, `state`, `zipCode`, `longitude`, `latitude`) deben ser gestionados en los DTOs, entidad, migración y API |
 
 ### 4.2 Bookable Units Module
 

@@ -16,11 +16,8 @@ Vamos paso a paso por los tres puntos que propones. Noto que tu solicitud va má
 ### Funcionalidades core
 
 **Establecimientos**
-- CRUD de establecimientos (nombre, dirección, tipo de deporte, etc.)
-- Un usuario puede ser gestor de uno o más establecimientos
+  - Incluye campos de localización: país, estado, código postal, coordenadas (longitud, latitud)
 
-**Unidades reservables**
-- CRUD de unidades dentro de un establecimiento (ej: *Pista Pádel A*, *Cancha Fútbol 7*)
 - Cada unidad tiene su propio calendario de slots
 
 **Slots de tiempo (plantilla semanal)**
@@ -38,9 +35,9 @@ Vamos paso a paso por los tres puntos que propones. Noto que tu solicitud va má
 ## 2. Modelo de Datos
 
 ```
-┌─────────────────────┐       ┌──────────────────────┐
+┌─────────────────────┐       ┌───────────────────────┐
 │    establishments   │       │    bookable_units     │
-├─────────────────────┤       ├──────────────────────┤
+├─────────────────────┤       ├───────────────────────┤
 │ id (uuid, PK)       │──┐    │ id (uuid, PK)         │
 │ owner_id (uuid, FK) │  └───▶│ establishment_id (FK) │
 │ name (text)         │       │ name (text)           │
@@ -48,11 +45,17 @@ Vamos paso a paso por los tres puntos que propones. Noto que tu solicitud va má
 │ address (text)      │       │ description (text)    │
 │ city (text)         │       │ is_active (bool)      │
 │ created_at          │       │ created_at            │
-└─────────────────────┘       └──────────┬───────────┘
+| zip_code (text)     |       └──────────┬────────────┘
+│ country (text)      │                  │
+│ state (text)        │                  │
+│ longitude (float)   │                  │
+│ latitude (float)    │                  |
+└─────────────────────┘                  │
+                                         │
                                           │
-                              ┌───────────▼───────────┐
+                              ┌───────────▼────────────┐
                               │      time_slots        │
-                              ├───────────────────────┤
+                              ├────────────────────────┤
                               │ id (uuid, PK)          │
                               │ bookable_unit_id (FK)  │
                               │ day_of_week (0–6)      │  ← 0=Lun … 6=Dom
@@ -68,17 +71,17 @@ Vamos paso a paso por los tres puntos que propones. Noto que tu solicitud va má
                               │ reservation_id (FK)    │◀─┐
                               │ time_slot_id (FK)      │  │
                               │ date (date)            │  │
-                              └───────────────────────┘  │
+                              └───────────────────────┘   │
                                                           │
-                              ┌───────────────────────┐  │
+                              ┌────────────────────────┐  │
                               │     reservations       │  │
-                              ├───────────────────────┤  │
+                              ├────────────────────────┤  │
                               │ id (uuid, PK)          │──┘
                               │ user_id (uuid, FK)     │  ← Supabase auth.users
                               │ status (enum)          │  ← confirmed|cancelled
                               │ notes (text, nullable) │
                               │ created_at             │
-                              └───────────────────────┘
+                              └────────────────────────┘
 ```
 
 ### Índices y constraints clave

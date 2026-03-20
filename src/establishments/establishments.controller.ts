@@ -24,7 +24,7 @@ import type { JwtPayload } from '../common/interfaces/jwt-payload.interface.js';
 @ApiTags('establishments')
 @Controller('establishments')
 export class EstablishmentsController {
-  constructor(private readonly establishmentsService: EstablishmentsService) {}
+  constructor(private readonly establishmentsService: EstablishmentsService) { }
 
   @Get()
   findAll(@Query() query: QueryEstablishmentDto) {
@@ -38,6 +38,16 @@ export class EstablishmentsController {
 
   @Post()
   @UseGuards(JwtAuthGuard)
+  /**
+   * Find nearby establishments endpoint
+   */
+  @Get('nearby')
+  findNearby(
+    @Query()
+    dto: import('./dto/nearby-establishments.dto').NearbyEstablishmentsDto,
+  ) {
+    return this.establishmentsService.findNearby(dto);
+  }
   @ApiBearerAuth()
   create(@Body() dto: CreateEstablishmentDto, @CurrentUser() user: JwtPayload) {
     return this.establishmentsService.create(dto, user.sub);

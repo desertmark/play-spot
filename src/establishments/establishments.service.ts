@@ -18,7 +18,73 @@ export class EstablishmentsService {
     @InjectRepository(Establishment)
     private readonly establishmentRepo: Repository<Establishment>,
     private readonly eventEmitter: EventEmitter2,
-  ) {}
+  ) { }
+
+  /**
+   * Find nearby establishments with nested bookable units.
+   * Uses geospatial query for distance and aggregation.
+   */
+  async findNearby(dto: import('./dto/nearby-establishments.dto').NearbyEstablishmentsDto) {
+    const { latitude, longitude, radius, limit, offset } = dto;
+    const radiusMeters = radius * 1000;
+
+    // Use raw SQL for geospatial search and aggregation
+    const query = `
+      SELECT
+        e.id AS "id",
+        e.name AS "name",
+        e.address AS "address",
+        e.city AS "city",
+        e.country AS "country",
+        e.state AS "state",
+        e.latitude AS "latitude",
+        e.longitude AS "longitude",
+        ROUND((ST_Distance(
+          ST_MakePoint(e.longitude, e.latitude)::geography,
+          ST_MakePoint($1, $2)::geography
+        ) / 1000.0)::numeric, 2) AS "distanceKm",
+        COALESCE(
+          JSON_AGG(
+            JSON_BUILD_OBJECT('id', bu.id, 'name', bu.name)
+          ) FILTER (WHERE bu.id IS NOT NULL),
+          '[]'
+        ) AS "bookableUnits",
+        COUNT(*) OVER() AS "totalCount"
+      FROM establishments e
+      LEFT JOIN bookable_units bu ON bu.establishment_id = e.id
+      WHERE ST_DWithin(
+        ST_MakePoint(e.longitude, e.latitude)::geography,
+        ST_MakePoint($1, $2)::geography,
+        $3
+      )
+      GROUP BY e.id
+      ORDER BY "distanceKm" ASC
+      LIMIT $4
+      OFFSET $5
+    `;
+
+    // Use the app's DB connection
+    const rows = await this.establishmentRepo.query(query, [
+      longitude,    // $1
+      latitude,     // $2
+      radiusMeters, // $3
+      limit,        // $4
+      offset,       // $5
+    ]);
+
+    const total = rows.length > 0 ? parseInt(rows[0].totalCount, 10) : 0;
+
+    // Adapt response structure to app conventions
+    return {
+      items: rows.map(({ totalCount, ...row }) => ({
+        ...row,
+        distanceKm: parseFloat(row.distanceKm),
+        latitude: parseFloat(row.latitude),
+        longitude: parseFloat(row.longitude),
+      })),
+      meta: { total, limit, offset, radiusKm: radius },
+    };
+  }
 
   async findAll(
     query: QueryEstablishmentDto,

@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BookableUnit } from './entities/bookable-unit.entity.js';
@@ -16,7 +12,7 @@ export class BookableUnitsService {
     @InjectRepository(BookableUnit)
     private readonly unitRepo: Repository<BookableUnit>,
     private readonly establishmentsService: EstablishmentsService,
-  ) {}
+  ) { }
 
   async findByEstablishment(establishmentId: string): Promise<BookableUnit[]> {
     return this.unitRepo.find({ where: { establishmentId } });

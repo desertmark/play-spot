@@ -22,7 +22,7 @@ export class BookableUnit {
   @Column({ type: 'text' })
   name: string;
 
-  @Column({ type: 'enum', enum: SportType })
+  @Column({ type: 'enum', enum: SportType, name: 'sport_type' })
   sportType: SportType;
 
   @Column({ type: 'text', nullable: true })

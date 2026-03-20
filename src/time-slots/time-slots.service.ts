@@ -11,6 +11,7 @@ import { TimeSlot } from './entities/time-slot.entity.js';
 import { CreateTimeSlotDto } from './dto/create-time-slot.dto.js';
 import { UpdateTimeSlotDto } from './dto/update-time-slot.dto.js';
 import { CreateTimeSlotsBulkDto } from './dto/create-time-slots-bulk.dto.js';
+import { Inject, forwardRef } from '@nestjs/common';
 import { BookableUnitsService } from '../bookable-units/bookable-units.service.js';
 import { ReservationStatus } from '../common/enums/reservation-status.enum.js';
 
@@ -19,8 +20,30 @@ export class TimeSlotsService {
   constructor(
     @InjectRepository(TimeSlot)
     private readonly slotRepo: Repository<TimeSlot>,
+    @Inject(forwardRef(() => BookableUnitsService))
     private readonly bookableUnitsService: BookableUnitsService,
-  ) {}
+  ) { }
+
+  async generateDefaultTimeSlots(
+    bookableUnitId: string,
+    userId: string,
+  ): Promise<void> {
+    // Generate default time slots: 1-hour slots, 8:00–22:00, Monday–Friday
+    const slots: CreateTimeSlotDto[] = [];
+    for (let dayOfWeek = 0; dayOfWeek <= 4; dayOfWeek++) {
+      for (let hour = 8; hour < 22; hour++) {
+        const start = hour.toString().padStart(2, '0') + ':00';
+        const end = (hour + 1).toString().padStart(2, '0') + ':00';
+        slots.push({
+          dayOfWeek,
+          startTime: start,
+          endTime: end,
+          isActive: true,
+        } as CreateTimeSlotDto);
+      }
+    }
+    await this.createBulk(bookableUnitId, { slots }, userId);
+  }
 
   findByUnit(bookableUnitId: string): Promise<TimeSlot[]> {
     return this.slotRepo.find({ where: { bookableUnitId } });

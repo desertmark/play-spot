@@ -4,6 +4,9 @@ import { Repository } from 'typeorm';
 import { BookableUnit } from './entities/bookable-unit.entity.js';
 import { CreateBookableUnitDto } from './dto/create-bookable-unit.dto.js';
 import { UpdateBookableUnitDto } from './dto/update-bookable-unit.dto.js';
+import { TimeSlotsService } from '../time-slots/time-slots.service.js';
+import { CreateTimeSlotsBulkDto } from '../time-slots/dto/create-time-slots-bulk.dto.js';
+import { CreateTimeSlotDto } from '../time-slots/dto/create-time-slot.dto.js';
 import { EstablishmentsService } from '../establishments/establishments.service.js';
 
 @Injectable()
@@ -12,6 +15,7 @@ export class BookableUnitsService {
     @InjectRepository(BookableUnit)
     private readonly unitRepo: Repository<BookableUnit>,
     private readonly establishmentsService: EstablishmentsService,
+    private readonly timeSlotsService: TimeSlotsService,
   ) { }
 
   async findByEstablishment(establishmentId: string): Promise<BookableUnit[]> {
@@ -37,8 +41,12 @@ export class BookableUnitsService {
     const establishment =
       await this.establishmentsService.findOne(establishmentId);
     this.establishmentsService.assertOwner(establishment, userId);
-    const unit = this.unitRepo.create({ ...dto, establishmentId });
-    return this.unitRepo.save(unit);
+    const unit = await this.unitRepo.save(
+      this.unitRepo.create({ ...dto, establishmentId }),
+    );
+
+    await this.timeSlotsService.generateDefaultTimeSlots(unit.id, userId);
+    return unit;
   }
 
   async update(
